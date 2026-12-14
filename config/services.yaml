@@ -153,10 +153,6 @@ services:
         class: eLife\ApiSdk\Client\Profiles
         factory: ['@elife.api_sdk', profiles]
 
-    elife.api_sdk.recommendations:
-        class: eLife\ApiSdk\Client\Recommendations
-        factory: ['@elife.api_sdk', recommendations]
-
     elife.api_sdk.promotional-collections:
         class: eLife\ApiSdk\Client\PromotionalCollections
         factory: ['@elife.api_sdk', promotionalCollections]

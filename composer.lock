@@ -564,12 +564,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/elifesciences/api-sdk-php.git",
-                "reference": "4262b0565b32fe0d678fec183ecc497ab3b98c8d"
+                "reference": "c592e5d69035ce0690cf86e583f50b5757550171"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/elifesciences/api-sdk-php/zipball/4262b0565b32fe0d678fec183ecc497ab3b98c8d",
-                "reference": "4262b0565b32fe0d678fec183ecc497ab3b98c8d",
+                "url": "https://api.github.com/repos/elifesciences/api-sdk-php/zipball/c592e5d69035ce0690cf86e583f50b5757550171",
+                "reference": "c592e5d69035ce0690cf86e583f50b5757550171",
                 "shasum": ""
             },
             "require": {
@@ -618,7 +618,7 @@
                 "issues": "https://github.com/elifesciences/api-sdk-php/issues",
                 "source": "https://github.com/elifesciences/api-sdk-php/tree/master"
             },
-            "time": "2026-10-30T15:29:32+00:00"
+            "time": "2026-12-14T14:57:13+00:00"
         },
         {
             "name": "elife/patterns",

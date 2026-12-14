@@ -10,7 +10,6 @@ use eLife\ApiSdk\ApiClient\CoversClient;
 use eLife\ApiSdk\ApiClient\HighlightsClient;
 use eLife\ApiSdk\ApiClient\PodcastClient;
 use eLife\ApiSdk\ApiClient\PressPackagesClient;
-use eLife\ApiSdk\ApiClient\RecommendationsClient;
 use eLife\ApiSdk\ApiClient\SearchClient;
 use eLife\ApiSdk\Client\Articles;
 use eLife\ApiSdk\Client\Collections;
@@ -19,7 +18,6 @@ use eLife\ApiSdk\Client\Covers;
 use eLife\ApiSdk\Client\Highlights;
 use eLife\ApiSdk\Client\PodcastEpisodes;
 use eLife\ApiSdk\Client\PressPackages;
-use eLife\ApiSdk\Client\Recommendations;
 use eLife\ApiSdk\Client\Search;
 use InvalidArgumentException;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -63,7 +61,6 @@ class StatusDateOverrideResponse implements ResponseInterface
             case (string) new MediaType(ArticlesClient::TYPE_ARTICLE_LIST, Articles::VERSION_ARTICLE_LIST):
             case (string) new MediaType(CommunityClient::TYPE_COMMUNITY_LIST, Community::VERSION_COMMUNITY_LIST):
             case (string)new MediaType(SearchClient::TYPE_SEARCH, Search::VERSION_SEARCH):
-            case (string) new MediaType(RecommendationsClient::TYPE_RECOMMENDATIONS, Recommendations::VERSION_RECOMMENDATIONS):
                 $data['items'] = $this->updateItems($data['items']);
                 break;
 
