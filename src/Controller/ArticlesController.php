@@ -1797,11 +1797,9 @@ final class ArticlesController extends Controller
                         return $prepareDefinitionVorAndPoa($itemVersion);
                     })->toArray());
 
-                $showReviewedPreprintVersion = $reviewedPreprintsVersions->count() > 1;
-
                 $publicationHistory = array_merge(
                     $publicationHistory,
-                    $reviewedPreprintsVersions->map(function (ArticlePreprint $preprint, int $index) use ($prepareDefinition, $showReviewedPreprintVersion) {
+                    $reviewedPreprintsVersions->map(function (ArticlePreprint $preprint, int $index) use ($prepareDefinition) {
                         return $prepareDefinition(
                             $preprint->getPublishedDate()->getTimeStamp(),
                             sprintf(
@@ -1810,8 +1808,7 @@ final class ArticlesController extends Controller
                                 $index + 1
                             ),
                             sprintf(
-                                '%s<time datetime="%s">%s</time>',
-                                $showReviewedPreprintVersion ? sprintf('<span class="version">v%d</span> ', $index + 1) : '',
+                                '<time datetime="%s">%s</time>',
                                 $preprint->getPublishedDate()->format('Y-m-d'),
                                 $preprint->getPublishedDate()->format('F j, Y')
                             )

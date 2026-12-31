@@ -4430,9 +4430,9 @@ final class ArticleControllerTest extends PageTestCase
                 'Version of Record',
                 'May 3, 2023 Read the peer reviews',
                 'Version 2',
-                'v2 February 17, 2023',
+                'February 17, 2023',
                 'Version 1',
-                'v1 February 16, 2023',
+                'February 16, 2023',
             ],
         ];
         yield 'revised preprints and preprint' => [
@@ -4466,11 +4466,11 @@ final class ArticleControllerTest extends PageTestCase
                 'Version of Record',
                 'May 3, 2023 Read the peer reviews',
                 'Version 3',
-                'v3 February 18, 2023',
+                'February 18, 2023',
                 'Version 2',
-                'v2 February 17, 2023',
+                'February 17, 2023',
                 'Version 1',
-                'v1 February 16, 2023',
+                'February 16, 2023',
             ],
         ];
         yield 'revised preprints and preprint disordered' => [
@@ -4504,11 +4504,11 @@ final class ArticleControllerTest extends PageTestCase
                 'Version of Record',
                 'May 3, 2023 Read the peer reviews',
                 'Version 3',
-                'v3 February 18, 2023',
+                'February 18, 2023',
                 'Version 2',
-                'v2 February 17, 2023',
+                'February 17, 2023',
                 'Version 1',
-                'v1 February 16, 2023',
+                'February 16, 2023',
             ],
         ];
     }
