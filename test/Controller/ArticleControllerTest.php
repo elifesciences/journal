@@ -4407,7 +4407,7 @@ final class ArticleControllerTest extends PageTestCase
             [
                 'Version of Record',
                 'May 3, 2023 Read the peer reviews',
-                'Reviewed Preprint',
+                'Version 1',
                 'February 16, 2023',
             ],
         ];
@@ -4429,9 +4429,9 @@ final class ArticleControllerTest extends PageTestCase
             [
                 'Version of Record',
                 'May 3, 2023 Read the peer reviews',
-                'Reviewed Preprint',
+                'Version 2',
                 'v2 February 17, 2023',
-                'Reviewed Preprint',
+                'Version 1',
                 'v1 February 16, 2023',
             ],
         ];
@@ -4465,11 +4465,11 @@ final class ArticleControllerTest extends PageTestCase
             [
                 'Version of Record',
                 'May 3, 2023 Read the peer reviews',
-                'Reviewed Preprint',
+                'Version 3',
                 'v3 February 18, 2023',
-                'Reviewed Preprint',
+                'Version 2',
                 'v2 February 17, 2023',
-                'Reviewed Preprint',
+                'Version 1',
                 'v1 February 16, 2023',
             ],
         ];
@@ -4490,24 +4490,24 @@ final class ArticleControllerTest extends PageTestCase
                 [
                     'status' => 'preprint',
                     'description' => 'The reviewed preprint was revised.',
-                    'uri' => 'https://doi.org/10.7554/eLife.00001.3',
-                    'date' => '2023-02-18T00:00:00Z',
+                    'uri' => 'https://doi.org/10.7554/eLife.00001.2',
+                    'date' => '2023-02-17T00:00:00Z',
                 ],
                 [
                     'status' => 'preprint',
                     'description' => 'The reviewed preprint was revised.',
-                    'uri' => 'https://doi.org/10.7554/eLife.00001.2',
-                    'date' => '2023-02-17T00:00:00Z',
+                    'uri' => 'https://doi.org/10.7554/eLife.00001.3',
+                    'date' => '2023-02-18T00:00:00Z',
                 ],
             ],
             [
                 'Version of Record',
                 'May 3, 2023 Read the peer reviews',
-                'Reviewed Preprint',
+                'Version 3',
                 'v3 February 18, 2023',
-                'Reviewed Preprint',
+                'Version 2',
                 'v2 February 17, 2023',
-                'Reviewed Preprint',
+                'Version 1',
                 'v1 February 16, 2023',
             ],
         ];

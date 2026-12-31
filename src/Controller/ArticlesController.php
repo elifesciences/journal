@@ -17,7 +17,6 @@ use eLife\ApiSdk\Model\ArticleVoR;
 use eLife\ApiSdk\Model\Author;
 use eLife\ApiSdk\Model\Block;
 use eLife\ApiSdk\Model\CitationsMetric;
-use eLife\ApiSdk\Model\CitationsMetricSource;
 use eLife\ApiSdk\Model\DataSet;
 use eLife\ApiSdk\Model\FundingAward;
 use eLife\ApiSdk\Model\HasContent;
@@ -59,7 +58,7 @@ use GuzzleHttp\Promise\Create;
 
 final class ArticlesController extends Controller
 {
-    const DISMISSIBLE_INFO_BAR_COOKIE_DURATION = '+365 days';
+    const string DISMISSIBLE_INFO_BAR_COOKIE_DURATION = '+365 days';
 
     use HasPages;
     private $pageRequest;
@@ -1102,7 +1101,7 @@ final class ArticlesController extends Controller
 
                 if ($item instanceof ArticleVoR && $item->getPublicReviews()->notEmpty()) {
                     $publicReviews = $item->getPublicReviews()->map(function (PublicReview $publicReview, $index) use ($context) {
-                        $publicReviewSection = ArticleSection::collapsible(
+                        return ArticleSection::collapsible(
                             $publicReview->getId(),
                             $publicReview->getTitle(),
                             2,
@@ -1113,8 +1112,6 @@ final class ArticlesController extends Controller
                             false,
                             $publicReview->getDoi() ? new Doi($publicReview->getDoi()) : null
                         );
-
-                        return $publicReviewSection;
                     })->toArray();
 
                     $parts = array_merge($parts, $publicReviews);
@@ -1734,10 +1731,22 @@ final class ArticlesController extends Controller
 
                 $publicationHistory = [];
 
-                $articleVersions = $history->getVersions()
+                $articleHistory = $history->getVersions();
+
+                $vorAndPoaVersions = $articleHistory
                     ->filter(Callback::isInstanceOf(ArticleVersion::class))
                     ->sort(function (ArticleVersion $a, ArticleVersion $b) {
                         return $a->getVersion() <=> $b->getVersion();
+                    });
+
+                // Filtering out the 'Preprint posted' version
+                $reviewedPreprintsVersions = $articleHistory
+                    ->filter(Callback::isInstanceOf(ArticlePreprint::class))
+                    ->filter(function (ArticlePreprint $preprint) {
+                        return str_contains($preprint->getDescription(), 'reviewed preprint');
+                    })
+                    ->sort(function (ArticlePreprint $a, ArticlePreprint $b) {
+                        return $a->getPublishedDate()->getTimestamp() <=> $b->getPublishedDate()->getTimestamp();
                     });
 
                 $prepareDefinition = function (int $index, string $term, string $descriptor, string $color = null, bool $isActive = false) {
@@ -1753,96 +1762,75 @@ final class ArticlesController extends Controller
                     ];
                 };
 
-                $prepareDefinitionArticleVersion = function (ArticleVersion $articleVersion, bool $first) use ($prepareDefinition, $history, $item) {
-                    $isLastVor = $articleVersion->getVersion() === $item->getVersion() && $articleVersion instanceof ArticleVoR && $articleVersion->isReviewedPreprint();
+                $prepareDefinitionVorAndPoa = function (ArticleVersion $articleVersion) use ($prepareDefinition, $history, $item) {
+                    $isCurrentReviewedPreprintVor = $articleVersion->getVersion() === $item->getVersion() &&
+                        $articleVersion instanceof ArticleVoR && $articleVersion->isReviewedPreprint();
                     $versionLabel = $articleVersion instanceof ArticleVoR ? 'Version of Record' : 'Accepted Manuscript';
                     return $prepareDefinition(
                         $articleVersion->getVersionDate() ? $articleVersion->getVersionDate()->getTimeStamp() : 0,
-                        sprintf(
-                            '%s',
-                            $articleVersion->getVersion() === $item->getVersion() ?
-                                    $versionLabel
-                                    : sprintf('<a href="%s">%s</a>', $this->generatePath($history, $articleVersion->getVersion()), $versionLabel)
+                        (
+                        $articleVersion->getVersion() === $item->getVersion() ?
+                            $versionLabel :
+                            sprintf('<a href="%s">%s</a>', $this->generatePath($history, $articleVersion->getVersion()), $versionLabel)
                         ),
-                        sprintf(
-                            '%s%s',
+                        (
                             $articleVersion->getVersionDate() ?
-                                sprintf(
-                                    '<time datetime="%s">%s</time>',
-                                    $articleVersion->getVersionDate()->format('Y-m-d'),
-                                    $articleVersion->getVersionDate()->format('F j, Y') . ($isLastVor ? ' ' : '')
-                                ) : '',
-                            $isLastVor ?
-                                sprintf(
-                                    '<a href="%s">Read the peer reviews</a>',
-                                    $this->generatePath($history, $item->getVersion(), 'peer-reviews', 'content')
-                                ) : ''
-                        ),
-                        $isLastVor ? 'vor': '',
+                            sprintf(
+                                '<time datetime="%s">%s</time>',
+                                $articleVersion->getVersionDate()->format('Y-m-d'),
+                                $articleVersion->getVersionDate()->format('F j, Y') . ($isCurrentReviewedPreprintVor ? ' ' : '')
+                            ) : '')
+                        . ($isCurrentReviewedPreprintVor ?
+                            sprintf(
+                                '<a href="%s">Read the peer reviews</a>',
+                                $this->generatePath($history, $item->getVersion(), 'peer-reviews', 'content')
+                            )
+                            : ''),
+                        $isCurrentReviewedPreprintVor ? 'vor': '',
                         $articleVersion->getVersion() === $item->getVersion()
                     );
                 };
 
-                $publicationHistory = array_merge($publicationHistory, $articleVersions
-                    ->filter(Callback::isInstanceOf(ArticleVoR::class))
-                    ->map(function (ArticleVoR $itemVersion, int $number) use ($prepareDefinitionArticleVersion) {
-                        return $prepareDefinitionArticleVersion($itemVersion, 0 === $number);
-                    })->reverse()->toArray());
+                // For both VoR and PoA
+                $publicationHistory = array_merge($publicationHistory, $vorAndPoaVersions
+                    ->map(function (ArticleVersion $itemVersion) use ($prepareDefinitionVorAndPoa) {
+                        return $prepareDefinitionVorAndPoa($itemVersion);
+                    })->toArray());
 
-                $publicationHistory = array_merge($publicationHistory, $articleVersions
-                    ->filter(Callback::isInstanceOf(ArticlePoA::class))
-                    ->map(function (ArticlePoA $itemVersion, int $number) use ($prepareDefinitionArticleVersion) {
-                        return $prepareDefinitionArticleVersion($itemVersion, 0 === $number);
-                    })->reverse()->toArray());
-                $publicationHistory = array_merge($publicationHistory, $history->getVersions()
-                    ->filter(Callback::isInstanceOf(ArticlePreprint::class))
-                    ->filter(function ($preprint) {
-                        return strpos($preprint->getDescription(), 'reviewed preprint') !== false;
-                    })
-                    ->map(function (ArticlePreprint $preprint) use ($prepareDefinition) {
+                $showReviewedPreprintVersion = $reviewedPreprintsVersions->count() > 1;
+
+                $publicationHistory = array_merge(
+                    $publicationHistory,
+                    $reviewedPreprintsVersions->map(function (ArticlePreprint $preprint, int $index) use ($prepareDefinition, $showReviewedPreprintVersion) {
                         return $prepareDefinition(
                             $preprint->getPublishedDate()->getTimeStamp(),
                             sprintf(
-                                '<a href="%s">Reviewed Preprint</a>',
-                                $preprint->getUri()
+                                '<a href="%s">Version %d</a>',
+                                $preprint->getUri(),
+                                $index + 1
                             ),
                             sprintf(
-                                '<time datetime="%s">%s</time>',
+                                '%s<time datetime="%s">%s</time>',
+                                $showReviewedPreprintVersion ? sprintf('<span class="version">v%d</span> ', $index + 1) : '',
                                 $preprint->getPublishedDate()->format('Y-m-d'),
                                 $preprint->getPublishedDate()->format('F j, Y')
                             )
                         );
-                    })->reverse()->toArray());
+                    })->toArray());
 
                 // Sort by index value.
                 usort($publicationHistory, function ($first, $second) {
-                    return $first['index'] < $second['index'];
+                    return $second['index'] <=> $first['index'];
                 });
 
                 $timeline = [];
 
                 if (!in_array($item->getType(), ['correction', 'expression-concern', 'retraction'])) {
-                    $rpCount = $history->getVersions()
-                        ->filter(Callback::isInstanceOf(ArticlePreprint::class))
-                        ->filter(function (ArticlePreprint $preprint) {
-                            return strpos($preprint->getDescription(), 'reviewed preprint') !== false;
-                        })
-                        ->count();
+                    $timeline = array_map(function ($entry) {
+                        // Remove index from entry.
+                        unset($entry['index']);
 
-                    // If reviewed preprint count is greater than 1 we want to alter the $item['term'].
-                    $rpCount = $rpCount > 1 ? $rpCount : 0;
-
-                    $timeline = array_map(function ($item) use (&$rpCount) {
-                        // Remove index from item.
-                        unset($item['index']);
-
-                        if (strpos($item['term'], 'Reviewed Preprint') !== false && $rpCount > 0) {
-                            $version = sprintf('<span class="version">v%d</span>', $rpCount);
-                            $item['descriptors'][0] = $version . ' ' . $item['descriptors'][0];
-                            $rpCount--;
-                        }
-
-                        return $item;
+                        return $entry;
                     }, $publicationHistory);
                 }
 
@@ -2028,13 +2016,23 @@ final class ArticlesController extends Controller
         $publicationHistory = array_merge($publicationHistory, $history->getVersions()
             ->filter(Callback::isInstanceOf(ArticlePoA::class))
             ->map(function (ArticlePoA $itemVersion, int $number) use ($preprints, $history) {
-                return sprintf('<strong>Accepted Manuscript %s</strong> <time datetime="%s">%s</time>', 0 === $number ? 'published' : 'updated', $itemVersion->getVersionDate() ? $itemVersion->getVersionDate()->format('Y-m-d') : '', $itemVersion->getVersionDate() ? $itemVersion->getVersionDate()->format('F j, Y') : '');
+                return sprintf(
+                    '<strong>Accepted Manuscript %s</strong> <time datetime="%s">%s</time>',
+                    0 === $number ? 'published' : 'updated',
+                    $itemVersion->getVersionDate() ? $itemVersion->getVersionDate()->format('Y-m-d') : '',
+                    $itemVersion->getVersionDate() ? $itemVersion->getVersionDate()->format('F j, Y') : ''
+                );
             })->toArray());
 
         $publicationHistory = array_merge($publicationHistory, $history->getVersions()
             ->filter(Callback::isInstanceOf(ArticleVoR::class))
             ->map(function (ArticleVoR $itemVersion, int $number) use ($preprints, $history) {
-                return sprintf('<strong>Version of Record %s</strong> <time datetime="%s">%s</time>', 0 === $number ? 'published' : 'updated', $itemVersion->getVersionDate() ? $itemVersion->getVersionDate()->format('Y-m-d') : '', $itemVersion->getVersionDate() ? $itemVersion->getVersionDate()->format('F j, Y') : '');
+                return sprintf(
+                    '<strong>Version of Record %s</strong> <time datetime="%s">%s</time>',
+                    0 === $number ? 'published' : 'updated',
+                    $itemVersion->getVersionDate() ? $itemVersion->getVersionDate()->format('Y-m-d') : '',
+                    $itemVersion->getVersionDate() ? $itemVersion->getVersionDate()->format('F j, Y') : ''
+                );
             })->toArray());
 
         return array_reverse($publicationHistory);
