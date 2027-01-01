@@ -31,7 +31,7 @@ final class ReviewedPreprintTeaserConverter implements ViewModelConverter
     {
         $meta = $object->getVersion()
             ? ViewModel\Meta::withVersion(
-                ModelName::singular('reviewed-preprint') . ' v' . $object->getVersion(),
+                'Version '. $object->getVersion(),
                 $this->simpleDate($object, $context),
                 $object->getVersion() === 1 ? ViewModel\Meta::STATUS_NOT_REVISED : ViewModel\Meta::STATUS_REVISED,
                 $object->getVersion() === 1 ? ViewModel\Meta::COLOR_NOT_REVISED : ViewModel\Meta::COLOR_REVISED

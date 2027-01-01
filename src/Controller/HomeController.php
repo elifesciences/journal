@@ -32,7 +32,6 @@ final class HomeController extends Controller
     public function homeAction(Request $request) : Response
     {
         $page = (int) $request->query->get('page', 1);
-        $perPage = 10;
 
         $arguments = $this->defaultPageArguments($request, null, true);
 
@@ -51,8 +50,15 @@ final class HomeController extends Controller
         $latestResearch = Create::promiseFor($this->get('elife.api_sdk.search')
             ->forType(...$searchTypes)
             ->sortBy('date'))
-            ->then(function (Sequence $sequence) use ($page, $perPage) {
-                $pagerfanta = new Pagerfanta(new SequenceAdapter($sequence, $this->willConvertTo(Teaser::class)));
+            ->then(function (Sequence $sequence) use ($page) {
+                $perPage = 10;
+                $pagerfanta = new Pagerfanta(
+                    new SequenceAdapter(
+                        $sequence,
+                        // ArticleTeaserConverter.php , ReviewedPreprintTeaserConverter.php , etc.. handles conversion
+                        $this->willConvertTo(Teaser::class)
+                    )
+                );
                 $pagerfanta->setMaxPerPage($perPage)->setCurrentPage($page);
 
                 return $pagerfanta;
@@ -67,7 +73,7 @@ final class HomeController extends Controller
                 return new Paginator(
                     'Browse our latest research',
                     $pagerfanta,
-                    function (int $page = null) use ($request) {
+                    function (?int $page = null) use ($request) {
                         $routeParams = $request->attributes->get('_route_params');
                         $routeParams['page'] = $page;
 

@@ -89,7 +89,6 @@ final class ArticleTeaserConverter implements ViewModelConverter
              return ['status' => null, 'statusColor' => null];
         }
 
-        $status = null;
         $statusColor = null;
 
         if ($article instanceof ArticlePoA) {
